@@ -1,0 +1,385 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Calculadora Comercial Pro</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&display=swap" rel="stylesheet">
+    <style>
+        :root {
+              --primary: #bdd1f2;
+            --secondary: #8fb1e8;
+            --accent: #4a81d9;
+            --bg: #f5f6fa;
+            --off:#FF746C;
+            --card-bg: #ffffff;
+            --text: #2d3436;
+            --transition: all 0.4s cubic-bezier(0.165, 0.84, 0.44, 1);
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--bg);
+            color: var(--text);
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            overflow-x: hidden;
+        }
+
+        .container { max-width: 1000px; width: 100%; }
+
+        /* Navegação por Abas */
+        .tabs {
+            display: flex;
+            justify-content: center;
+            margin-bottom: 30px;
+            gap: 12px;
+        }
+
+        .tab-btn {
+            padding: 12px 28px;
+            border: none;
+            background: #dfe6e9;
+            cursor: pointer;
+            border-radius: 12px;
+            font-weight: 600;
+            color: #636e72;
+            transition: var(--transition);
+        }
+
+        .tab-btn:hover {
+            transform: translateY(-2px);
+            background: #d2dae2;
+        }
+
+        .tab-btn.active {
+            background: var(--accent);
+            color: white;
+            box-shadow: 0 8px 15px rgba(9, 132, 227, 0.3);
+        }
+
+        /* Animações de Conteúdo */
+        .tab-content { 
+            display: none; 
+            animation: slideUp 0.5s ease forwards;
+        }
+        
+        @keyframes slideUp {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .tab-content.active { display: block; }
+
+        header { text-align: center; margin-bottom: 30px; }
+        h1 { margin: 0; color: #1e272e; font-size: 1.8rem; letter-spacing: -0.5px; }
+
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 25px;
+            align-items: stretch; /* Garante que os cards tenham a mesma altura por linha */
+        }
+
+      .card {
+    background: var(--card-bg);
+    padding: 24px;
+    
+    /* ADICIONE ESTA LINHA OU ALTERE O PADDING ACIMA */
+    padding-bottom: 24px; 
+    
+    border-radius: 16px;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.03);
+    border-top: 5px solid var(--primary);
+    transition: var(--transition);
+    display: flex;
+    flex-direction: column;
+}
+
+        .card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 12px 30px rgba(0,0,0,0.08);
+        }
+
+        .input-group { margin-bottom: 15px; }
+        label { display: block; font-size: 0.85rem; font-weight: 600; margin-bottom: 6px; color: #636e72; }
+        
+        input, select {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #f1f2f6;
+            border-radius: 10px;
+            box-sizing: border-box;
+            font-size: 1rem;
+            transition: var(--transition);
+            outline: none;
+        }
+
+        input:focus, select:focus {
+            border-color: var(--secondary);
+            background: #fff;
+        }
+
+        .result-box {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 12px;
+            margin-top: 20px;
+            text-align: center;
+            border: 1px dashed #ced6e0;
+            transition: var(--transition);
+        }
+
+        .proportional-value {
+            font-size: 2.2rem;
+            font-weight: 800;
+            color: var(--secondary);
+            display: block;
+            margin: 5px 0;
+        }
+
+        .instruction {
+            background: #fff9e6;
+            color: #856404;
+            padding: 15px;
+            border-radius: 12px;
+            margin-bottom: 25px;
+            border-left: 5px solid #f1c40f;
+            font-size: 0.9rem;
+        }
+
+       .copy-btn {
+    /* Mantenha suas configurações e ADICIONE/ALTERE esta linha */
+    margin-top: auto; 
+    
+    width: 100%;
+    padding: 14px;
+    background: #2d3436;
+    color: white;
+    border: none;
+    border-radius: 10px;
+    cursor: pointer;
+    font-weight: 600;
+    transition: var(--transition);
+    position: relative;
+    overflow: hidden;
+}
+
+        .copy-btn:hover { background: #000; }
+        .copy-btn:active { transform: scale(0.96); }
+
+        /* Estilo para o Feedback de Copiado */
+        .copy-btn.copied {
+            background: var(--primary);
+        }
+
+        .output-box {
+            background: #f1f2f6;
+            padding: 15px;
+            border-radius: 10px;
+            margin-top: 20px;
+            font-size: 0.9rem;
+            line-height: 1.6;
+            white-space: pre-line;
+            border-left: 3px solid #ced6e0;
+            color: #4b4b4b;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <div class="tabs">
+        <button class="tab-btn active" onclick="openTab(event, 'orcamento')">Orçamentos dos Planos</button>
+        <button class="tab-btn" onclick="openTab(event, 'proporcional')">Cálculo Proporcional</button>
+    </div>
+
+    <div id="orcamento" class="tab-content active">
+        <header><h1>Gerador de Orçamentos</h1></header>
+        <div class="alert-box">
+  <p class="instruction">
+    <strong>💡 Dica:</strong> Altere os valores e a quantidade abaixo. O texto é gerado instantaneamente e os cards possuem efeitos de foco para facilitar a leitura.
+  </p>
+  
+<style>
+  .alert-box { /* ou o nome da classe que você deu ao bloco amarelo */
+    margin-bottom: 30px; /* Aumente ou diminua esse valor conforme o gosto */
+}
+    font-family: sans-serif;
+    background-color: #fffdf5; /* Amarelo bem suave */
+    border: 1px solid #f0e6b2;
+    border-radius: 8px;
+    padding: 16px;
+    max-width: 800px;
+    line-height: 1.5;
+    color: #5c4d1a; /* Texto mais escuro para leitura */
+  }
+
+  .instruction {
+    margin: 0 0 12px 0;
+    font-size: 14px;
+  }
+
+ .warning {
+    background-color: #fffdf5; /* Mesmo amarelo suave */
+
+    border-radius: 8px;
+    padding: 10px 16px;
+    margin-top: 10px; /* Espaço entre a dica e o aviso */
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    color: #856404;
+    font-weight: 600;
+}
+</style>
+        </div>
+        <div class="grid" id="grid-orcamentos"></div>
+    </div>
+
+    <div id="proporcional" class="tab-content">
+        <header><h1>Cálculo Proporcional (Aditivo)</h1></header>
+        <div class="card" style="max-width: 500px; margin: 0 auto; border-top-color: var(--secondary);">
+            <div class="input-group">
+                <label>Fim do Ciclo</label>
+                <input type="date" id="dataFim" onchange="calcProp()">
+            </div>
+            <div class="input-group">
+                <label>Data do Aditivo</label>
+                <input type="date" id="dataAditivo" onchange="calcProp()">
+            </div>
+            <div class="input-group">
+                <label>Valor Unitário da Licença (R$)</label>
+                <input type="text" id="valUnit" value="49,90" oninput="calcProp()">
+            </div>
+            <div class="input-group">
+                <label>Qtd. Licenças</label>
+                <input type="number" id="qtdLic" value="2" oninput="calcProp()">
+            </div>
+            <div class="input-group">
+                <label>Plano (Meses)</label>
+                <select id="planoMeses" onchange="calcProp()">
+                    <option value="1">Mensal</option>
+                    <option value="3">3 Meses (Trimestral)</option>
+                    <option value="6">6 Meses (Semestral)</option>
+                    <option value="12" selected>12 Meses (Anual)</option>
+                </select>
+            </div>
+
+            <div class="result-box">
+                <span style="font-size: 0.85rem; color: #636e72; text-transform: uppercase; letter-spacing: 1px;">Valor Proporcional</span>
+                <span class="proportional-value" id="resProp">R$ 0,00</span>
+                <small id="detalheDias" style="color: #b2bec3; font-weight: 600;"></small>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    // --- LÓGICA DE ABAS COM TRANSIÇÃO ---
+    function openTab(evt, tabName) {
+        const contents = document.querySelectorAll('.tab-content');
+        contents.forEach(tab => tab.style.display = 'none');
+        
+        const buttons = document.querySelectorAll('.tab-btn');
+        buttons.forEach(btn => btn.classList.remove('active'));
+
+        const target = document.getElementById(tabName);
+        target.style.display = 'block';
+        evt.currentTarget.classList.add('active');
+    }
+
+    function parseMoeda(v) { return parseFloat(v.replace(',', '.')) || 0; }
+    function fmt(v) { return v.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 }); }
+
+    const planos = [
+        {nome: 'Trimestral', meses: 3, desc: 0, cor: 'var(--primary)'},
+        {nome: 'Semestral', meses: 6, desc: 0.10, cor: 'var(--secondary)'},
+        {nome: 'Anual', meses: 12, desc: 0.15, cor: 'var(--accent)'}
+    ];
+
+    function renderOrcamentos() {
+        const grid = document.getElementById('grid-orcamentos');
+        grid.innerHTML = planos.map((p, i) => `
+            <div class="card" style="border-top-color: ${p.cor}; animation-delay: ${i * 0.1}s">
+                <h3 style="margin-top:0">${p.nome} ${p.desc > 0 ? '<span style="color:var(--off)">('+(p.desc*100)+'% OFF)</span>' : ''}</h3>
+                <div class="input-group">
+                    <label>Valor Unitário (R$)</label>
+                    <input type="text" id="ov${i}" value="59,90" oninput="calcOrc()">
+                </div>
+                <div class="input-group">
+                    <label>Qtd. Licenças</label>
+                    <input type="number" id="oq${i}" value="${p.meses === 6 ? 4 : 20}" oninput="calcOrc()">
+                </div>
+                <div class="output-box" id="ot${i}"></div>
+                <button class="copy-btn" onclick="copy(this, 'ot${i}')">Copiar Texto</button>
+            </div>
+        `).join('');
+        calcOrc();
+    }
+
+    function calcOrc() {
+        planos.forEach((p, i) => {
+            let v = parseMoeda(document.getElementById(`ov${i}`).value);
+            let q = parseInt(document.getElementById(`oq${i}`).value) || 0;
+            let bruto = v * q * p.meses;
+            let final = bruto * (1 - p.desc);
+            
+            let texto = `O plano ${p.nome}, ${p.desc > 0 ? 'concede o desconto de '+(p.desc*100)+'%.' : 'com a quantidade de licenças alterada para '+q+', resulta no seguinte cálculo:'}\n\n`;
+            if(p.desc > 0) {
+                texto += `- Cálculo Bruto: R$ ${fmt(v)} x ${q} licenças x ${p.meses} meses = R$ ${fmt(bruto)}\n`;
+                texto += `- Desconto ${p.nome} (${p.desc*100}%): R$ ${fmt(bruto)} - ${p.desc*100}% = R$ ${fmt(final)}\n\n`;
+            } else {
+                texto += `- Cálculo: R$ ${fmt(v)} x ${q} licenças x ${p.meses} meses = R$ ${fmt(bruto)}\n\n`;
+            }
+            texto += `Portanto, o valor final do boleto é de R$ ${fmt(final)}`;
+            document.getElementById(`ot${i}`).innerText = texto;
+        });
+    }
+
+    function calcProp() {
+        const fim = new Date(document.getElementById('dataFim').value);
+        const aditivo = new Date(document.getElementById('dataAditivo').value);
+        const valUnit = parseMoeda(document.getElementById('valUnit').value);
+        const qtd = parseInt(document.getElementById('qtdLic').value) || 0;
+
+        if (!isNaN(fim) && !isNaN(aditivo)) {
+            const diffTime = fim - aditivo;
+            const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
+            
+            if (diffDays > 0) {
+                const valorDia = (valUnit * qtd) / 30;
+                const totalProp = valorDia * diffDays;
+                document.getElementById('resProp').innerText = `R$ ${fmt(totalProp)}`;
+                document.getElementById('detalheDias').innerText = `${diffDays} dias restantes`;
+            } else {
+                document.getElementById('resProp').innerText = "---";
+                document.getElementById('detalheDias').innerText = "Data do aditivo deve ser anterior ao fim.";
+            }
+        }
+    }
+
+    function copy(btn, id) {
+        const text = document.getElementById(id).innerText;
+        navigator.clipboard.writeText(text).then(() => {
+            const originalText = btn.innerText;
+            btn.innerText = "✓ Copiado!";
+            btn.classList.add('copied');
+            
+            setTimeout(() => {
+                btn.innerText = originalText;
+                btn.classList.remove('copied');
+            }, 2000);
+        });
+    }
+
+    // Inicialização
+    renderOrcamentos();
+    document.getElementById('dataAditivo').value = new Date().toISOString().split('T')[0];
+</script>
+
+</body>
+</html>
